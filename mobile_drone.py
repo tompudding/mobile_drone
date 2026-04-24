@@ -81,7 +81,7 @@ def init():
     globals.tiles = None
 
     pygame.init()
-    screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF)
+    screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE)
     pygame.display.set_caption("LD53")
     pygame.mouse.set_visible(False)
     drawing.init(*globals.screen)
@@ -136,13 +136,21 @@ def main_run():
                 done = True
                 break
 
+            elif event.type == pygame.WINDOWRESIZED:
+                drawing.resize(event.x, event.y)
+
             elif event.type == pygame.KEYDOWN:
                 try:
                     key = ord(event.unicode)
                 except (AttributeError, TypeError):
                     key = event.key
 
-                globals.current_view.key_down(key)
+                if key == pygame.K_F11:
+                    pygame.display.toggle_fullscreen()
+                    new_w, new_h = pygame.display.get_surface().get_size()
+                    drawing.resize(new_w, new_h)
+                else:
+                    globals.current_view.key_down(key)
             elif event.type == pygame.KEYUP:
                 try:
                     key = ord(event.unicode)

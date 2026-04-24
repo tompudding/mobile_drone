@@ -81,6 +81,12 @@ class GeometryBuffer(object):
     def unbind(self):
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0)
 
+    def delete(self):
+        glDeleteTextures(list(self.textures))
+        if hasattr(self, 'depth_texture'):
+            glDeleteTextures([self.depth_texture])
+        glDeleteFramebuffers(1, [self.fbo])
+
 
 class ShadowMapBuffer(GeometryBuffer):
     TEXTURE_TYPE_SHADOW = 0
@@ -556,6 +562,46 @@ def set_render_dimensions(x, y, z):
 
 def get_render_dimensions():
     return geom_shader.dimensions
+
+
+def resize(w, h):
+    global gbuffer, shadow_buffer
+
+    full_quad = globals.screen.full_quad
+    globals.screen = Point(w, h)
+    globals.screen.full_quad = full_quad
+    globals.screen.full_quad.set_vertices(Point(0, 0), globals.screen, 0.01)
+
+    glViewport(0, 0, w, h)
+
+    gbuffer.delete()
+    shadow_buffer.delete()
+    gbuffer = GeometryBuffer(w, h)
+    shadow_buffer = ShadowMapBuffer()
+
+    shadow_shader.use()
+    glUniform3f(shadow_shader.locations.screen_dimensions, w, h, z_max)
+    glUniform3f(shadow_shader.locations.sb_dimensions, w, h, 1)
+
+    light_shader.use()
+    glUniform3f(light_shader.locations.screen_dimensions, w, h, z_max)
+
+    default_shader.use()
+    glUniform3f(default_shader.locations.screen_dimensions, w, h, z_max)
+
+    geom_shader.use()
+    glUniform3f(geom_shader.locations.screen_dimensions, w, h, z_max)
+
+    set_render_dimensions(w, h, z_max)
+
+    globals.screen_root.set_bounds(Point(0, 0), globals.screen)
+
+    def _update_shadow_quad(q):
+        q.set_vertices(Point(0, q.shadow_index), Point(w, q.shadow_index + 1), 0)
+
+    _update_shadow_quad(globals.temp_mouse_shadow)
+    for light in itertools.chain(globals.lights, globals.cone_lights):
+        _update_shadow_quad(light.shadow_quad)
 
 
 def init_drawing():
