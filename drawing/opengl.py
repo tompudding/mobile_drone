@@ -334,12 +334,30 @@ def init(w, h):
 
     set_render_dimensions(w, h, z_max)
 
+    globals.window_size = Point(w, h)
+    globals.letterbox = _compute_letterbox(w, h)
+
     glEnable(GL_TEXTURE_2D)
     glEnable(GL_BLEND)
     glEnable(GL_DEPTH_TEST)
     # glAlphaFunc(GL_GREATER, 0.25);
     glEnable(GL_ALPHA_TEST)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+
+
+def _compute_letterbox(win_w, win_h):
+    game_w, game_h = globals.screen.x, globals.screen.y
+    s = min(win_w / game_w, win_h / game_h)
+    lw = int(game_w * s)
+    lh = int(game_h * s)
+    lx = (win_w - lw) // 2
+    ly = (win_h - lh) // 2
+    return (lx, ly, lw, lh)
+
+
+def set_window_size(w, h):
+    globals.window_size = Point(w, h)
+    globals.letterbox = _compute_letterbox(w, h)
 
 
 def reset_state():
@@ -360,6 +378,7 @@ def new_frame():
     ui_buffers.reset()
     geom_shader.use()
     gbuffer.bind_for_writing()
+    glViewport(0, 0, globals.screen.x, globals.screen.y)
     glDepthMask(GL_TRUE)
     glClearColor(0.0, 0.0, 0.0, 1.0)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
@@ -399,6 +418,7 @@ def end_frame_game_mode():
 
     gbuffer.bind_for_reading()
     shadow_buffer.bind_for_writing()
+    glViewport(0, 0, globals.screen.x, globals.screen.y)
     glClearColor(0.0, 0.0, 1.0, 1.0)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
     # Create the shadow maps...
@@ -427,6 +447,8 @@ def end_frame_game_mode():
     glBlendFunc(GL_ONE, GL_ONE)
     glClearColor(0.0, 0.0, 0.0, 1.0)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+    lx, ly, lw, lh = globals.letterbox
+    glViewport(lx, ly, lw, lh)
     light_shader.use()
     glUniform1f(light_shader.locations.light_radius, 400)
     glUniform1f(light_shader.locations.light_intensity, 1)

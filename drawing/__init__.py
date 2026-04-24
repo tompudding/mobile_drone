@@ -1,6 +1,7 @@
 from .quads import Quad, Line, NonAlignedQuad, QuadBuffer, LineBuffer, QuadBorder, ShadowQuadBuffer
 from .opengl import (
     init,
+    set_window_size,
     new_frame,
     draw_all,
     draw_all_now,

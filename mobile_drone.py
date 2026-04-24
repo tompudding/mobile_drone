@@ -81,7 +81,7 @@ def init():
     globals.tiles = None
 
     pygame.init()
-    screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF)
+    screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE)
     pygame.display.set_caption("LD53")
     pygame.mouse.set_visible(False)
     drawing.init(*globals.screen)
@@ -136,13 +136,21 @@ def main_run():
                 done = True
                 break
 
+            elif event.type == pygame.WINDOWRESIZED:
+                drawing.set_window_size(event.x, event.y)
+
             elif event.type == pygame.KEYDOWN:
                 try:
                     key = ord(event.unicode)
                 except (AttributeError, TypeError):
                     key = event.key
 
-                globals.current_view.key_down(key)
+                if key == pygame.K_F11:
+                    pygame.display.toggle_fullscreen()
+                    new_w, new_h = pygame.display.get_surface().get_size()
+                    drawing.set_window_size(new_w, new_h)
+                else:
+                    globals.current_view.key_down(key)
             elif event.type == pygame.KEYUP:
                 try:
                     key = ord(event.unicode)
@@ -152,11 +160,17 @@ def main_run():
                 globals.current_view.key_up(key)
             else:
                 try:
-                    pos = Point(event.pos[0], globals.screen[1] - event.pos[1])
+                    lx, ly, lw, lh = globals.letterbox
+                    sx = globals.screen.x / lw
+                    sy = globals.screen.y / lh
+                    pos = Point((event.pos[0] - lx) * sx, globals.screen.y - (event.pos[1] - ly) * sy)
                 except AttributeError:
                     continue
                 if event.type == pygame.MOUSEMOTION:
-                    rel = Point(event.rel[0], -event.rel[1])
+                    lx, ly, lw, lh = globals.letterbox
+                    sx = globals.screen.x / lw
+                    sy = globals.screen.y / lh
+                    rel = Point(event.rel[0] * sx, -event.rel[1] * sy)
                     globals.mouse_screen = pos
                     if globals.dragging:
                         globals.dragging.mouse_motion(pos, rel, False)
