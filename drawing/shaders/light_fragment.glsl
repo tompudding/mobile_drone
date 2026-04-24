@@ -6,6 +6,8 @@ uniform sampler2D normal_map;
 uniform sampler2D occlude_map;
 uniform sampler2D shadow_map;
 uniform vec3 screen_dimensions;
+uniform vec2 letterbox_origin;
+uniform vec2 letterbox_size;
 uniform vec3 light_pos;
 uniform int light_type;
 uniform int shadow_index;
@@ -29,7 +31,7 @@ out vec4 out_colour;
 
 vec2 CalcTexCoord()
 {
-    return gl_FragCoord.xy / screen_dimensions.xy;
+    return (gl_FragCoord.xy - letterbox_origin) / letterbox_size;
 }
 
 //sample from the 1D distance map
@@ -46,7 +48,7 @@ void main()
     vec4 shadow    = texture(shadow_map, tex_coord);
     vec3 normal    = normalize((texture(normal_map, tex_coord).xyz*2-vec3(1,1,1)));
     vec3 current_pos = (displacement.xyz-vec3(0.5,0.5,0.5))*256*3;
-    current_pos += vec3(gl_FragCoord.xy,0);
+    current_pos += vec3((gl_FragCoord.xy - letterbox_origin) * screen_dimensions.xy / letterbox_size, 0);
 
 
     if(1 == light_type) {

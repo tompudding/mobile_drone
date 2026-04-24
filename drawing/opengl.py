@@ -286,6 +286,8 @@ def init(w, h):
             "light_colour",
             "light_radius",
             "light_intensity",
+            "letterbox_origin",
+            "letterbox_size",
         ),
         attributes=("vertex_data",),
     )
@@ -358,6 +360,10 @@ def _compute_letterbox(win_w, win_h):
 def set_window_size(w, h):
     globals.window_size = Point(w, h)
     globals.letterbox = _compute_letterbox(w, h)
+    lx, ly, lw, lh = globals.letterbox
+    light_shader.use()
+    glUniform2f(light_shader.locations.letterbox_origin, lx, ly)
+    glUniform2f(light_shader.locations.letterbox_size, lw, lh)
 
 
 def reset_state():
@@ -603,6 +609,8 @@ def init_drawing():
     glUniform1f(light_shader.locations.light_radius, 400)
     glUniform1f(light_shader.locations.light_intensity, 1)
     glUniform3f(light_shader.locations.screen_dimensions, globals.screen.x, globals.screen.y, z_max)
+    glUniform2f(light_shader.locations.letterbox_origin, 0, 0)
+    glUniform2f(light_shader.locations.letterbox_size, globals.screen.x, globals.screen.y)
     # glUniform1f(light_shader.locations.ambient_level, 0.3)
     default_shader.use()
     glUniform3f(default_shader.locations.screen_dimensions, globals.screen.x, globals.screen.y, z_max)
