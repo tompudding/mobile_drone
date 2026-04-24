@@ -9,6 +9,7 @@ import pymunk
 import sys
 import time
 import os
+import itertools
 from typing import Generator, List
 
 
@@ -17,7 +18,7 @@ def light_lister():
         yield light
 
 
-def init():
+def init(create_window=True):
     """Initialise everything. Run once on startup"""
     if hasattr(sys, "_MEIPASS"):
         os.chdir(sys._MEIPASS)
@@ -80,9 +81,10 @@ def init():
     globals.mouse_screen = Point(0, 0)
     globals.tiles = None
 
-    pygame.init()
-    screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE)
-    pygame.display.set_caption("LD53")
+    if create_window:
+        pygame.init()
+        screen = pygame.display.set_mode((w, h), pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE)
+        pygame.display.set_caption("LD53")
     pygame.mouse.set_visible(False)
     drawing.init(*globals.screen)
     globals.cursor = drawing.cursors.Cursor()
